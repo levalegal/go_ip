@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: geoip-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - geoip-network
+
+  geoip-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: geoip-service
+    ports:
+      - "8080:8080"  # HTTP REST
+      - "9090:9090"  # gRPC
+    volumes:
+      - ./data:/data:ro  # MaxMind DB files (read-only)
+      - ./config.yaml:/root/config.yaml:ro
+    environment:
+      - GEOIP_REDIS_ADDR=redis:6379
+      - GEOIP_MAXMIND_CITY_DB_PATH=/data/GeoLite2-City.mmdb
+      - GEOIP_MAXMIND_ASN_DB_PATH=/data/GeoLite2-ASN.mmdb
+      - GEOIP_SERVER_GRPC_PORT=9090
+      - GEOIP_SERVER_HTTP_PORT=8080
+      - GEOIP_CACHE_TTL_HOURS=24
+      - GEOIP_LOG_LEVEL=info
+      - GEOIP_LOG_FORMAT=json
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - geoip-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  redis-data:
+    driver: local
+
+networks:
+  geoip-network:
+    driver: bridge
+

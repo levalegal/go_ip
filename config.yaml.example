@@ -1,0 +1,20 @@
+server:
+  grpc_port: 9090
+  http_port: 8080
+
+maxmind:
+  city_db_path: ./data/GeoLite2-City.mmdb
+  asn_db_path: ./data/GeoLite2-ASN.mmdb
+
+redis:
+  addr: localhost:6379
+  password: ""
+  db: 0
+
+cache:
+  ttl_hours: 24
+
+log:
+  level: info
+  format: json
+

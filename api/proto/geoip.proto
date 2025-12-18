@@ -1,0 +1,85 @@
+syntax = "proto3";
+
+package geoip.v1;
+
+option go_package = "github.com/my-rentesy/geoip-service/api/proto/geoip/v1;geoipv1";
+
+import "google/api/annotations.proto";
+
+// GeoIPService предоставляет методы для получения геолокации по IP
+service GeoIPService {
+  // LookupIP получает геолокацию по IP адресу
+  rpc LookupIP(LookupIPRequest) returns (LookupIPResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/ip/{ip}"
+    };
+  }
+  
+  // BatchLookup выполняет массовый поиск геолокации
+  rpc BatchLookup(BatchLookupRequest) returns (BatchLookupResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/ip/batch"
+      body: "*"
+    };
+  }
+  
+  // Health проверяет состояние сервиса
+  rpc Health(HealthRequest) returns (HealthResponse) {
+    option (google.api.http) = {
+      get: "/health"
+    };
+  }
+}
+
+// LookupIPRequest запрос на поиск геолокации
+message LookupIPRequest {
+  string ip = 1;
+}
+
+// LookupIPResponse ответ с геолокацией
+message LookupIPResponse {
+  string ip = 1;
+  Country country = 2;
+  City city = 3;
+  Location location = 4;
+  string isp = 5;
+  int32 asn = 6;
+  string timezone = 7;
+}
+
+// Country информация о стране
+message Country {
+  string code = 1;
+  string name = 2;
+}
+
+// City информация о городе
+message City {
+  string name = 1;
+}
+
+// Location географические координаты
+message Location {
+  double latitude = 1;
+  double longitude = 2;
+}
+
+// BatchLookupRequest запрос на массовый поиск
+message BatchLookupRequest {
+  repeated string ips = 1;
+}
+
+// BatchLookupResponse ответ на массовый запрос
+message BatchLookupResponse {
+  repeated LookupIPResponse results = 1;
+}
+
+// HealthRequest запрос на проверку здоровья
+message HealthRequest {}
+
+// HealthResponse ответ о состоянии сервиса
+message HealthResponse {
+  string status = 1;
+  map<string, string> services = 2;
+}
+

@@ -1,0 +1,12 @@
+version: v1
+plugins:
+  - name: go
+    out: ../proto/geoip/v1
+    opt: paths=source_relative
+  - name: go-grpc
+    out: ../proto/geoip/v1
+    opt: paths=source_relative
+  - name: grpc-gateway
+    out: ../proto/geoip/v1
+    opt: paths=source_relative,generate_unbound_methods=true
+
